@@ -1451,18 +1451,20 @@ AUDIO_CACHE_PRUNE_INTERVAL = 300  # seconds between janitor passes
 AUDIO_SUFFIXES = (".m4a", ".mp4", ".webm", ".ogg", ".opus")
 
 streaming_options = {
-    # Chrome's cookie jar is read on every yt-dlp pass (decrypting the store
-    # costs a moment on a headless box) — kept on purpose: an authenticated
-    # session draws far fewer "Sign in to confirm you're not a bot" refusals
-    # from the CDN than a bare datacenter IP.
+    # Play anonymously by default: a browser cookie jar exported from a
+    # different network makes YouTube reject the player response ("The page
+    # needs to be reloaded"), which breaks every download.  Set
+    # YTM_COOKIES_FROM_BROWSER (e.g. "chrome:Default") only when the session
+    # was created from this host's egress.
     "quiet": True,
-    "cookiesfrombrowser": ("chrome", "Default"),
     "no_warnings": True,
     "js_runtimes": {"deno": {}},
     "format": "bestaudio[ext=m4a]/bestaudio/best",
 }
 if YTM_PROXY:
     streaming_options["proxy"] = YTM_PROXY
+if _cookies_from := os.environ.get("YTM_COOKIES_FROM_BROWSER"):
+    streaming_options["cookiesfrombrowser"] = tuple(_cookies_from.split(":"))
 
 _download_locks: dict[str, threading.Lock] = {}
 _download_guard = threading.Lock()
