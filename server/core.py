@@ -1836,9 +1836,13 @@ def resolve_stream_url(
             )
         return StreamTarget(url, dict(headers), client)
 
-    error = last_error or ValueError(f"could not resolve a stream URL for {video_id}")
-    _remember_stream_failure(video_id, error)
-    raise error
+    if last_error is not None:
+        _remember_stream_failure(video_id, last_error)
+        raise last_error
+    # Every client was skipped by a relay that the CDN rejected — not an
+    # extraction failure.  Do not memoize: the caller's full-download fallback
+    # retries these clients with yt-dlp's own headers and may well succeed.
+    raise ValueError(f"could not resolve a stream URL for {video_id}")
 
 
 def forget_stream_url(video_id: str) -> None:

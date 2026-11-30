@@ -16,4 +16,5 @@ https://github.com/kurigram-org/kurigram/archive/2047fca6d157b5caf815658183ee840
 pytgcrypto
 syncedlyrics
 httpx
+socksio
 https://github.com/matteing/coverpy/archive/2dbc87707b27ec3eebd347237964b658b166a91c.zip

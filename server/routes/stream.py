@@ -17,6 +17,7 @@ from ..core import (
     AUDIO_CACHE_DIR,
     STREAM_CLIENTS,
     StreamTarget,
+    YTM_PROXY,
     _is_permanent_failure,
     _prune_audio_cache,
     download_audio,
@@ -641,6 +642,10 @@ async def _proxy_audio(
     client = httpx.AsyncClient(
         follow_redirects=True,
         timeout=httpx.Timeout(20.0, read=120.0),
+        # The CDN URL was signed for the egress that resolved it, so the relay
+        # has to come from the same place: with a YouTube proxy configured the
+        # direct datacenter IP answers 403 on every range.
+        proxy=YTM_PROXY,
     )
     upstream = await client.send(
         client.build_request("GET", target.url, headers=upstream_headers),
